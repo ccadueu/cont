@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exercícios - Preposições Italianas</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+    body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        padding: 10px;
+        color: #333;
+        overflow-x: hidden;
+    }
+
+    .container {
+        max-width: 800px;
+        margin: 0 auto;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .header {
+        text-align: center;
+        color: white;
+        margin-bottom: 20px;
+        flex-shrink: 0;
+    }
+
+    .header h1 {
+        font-size: 24px;
+        margin-bottom: 5px;
+    }
+
+    .header p {
+        font-size: 14px;
+        opacity: 0.9;
+    }
+
+    .navigation-info {
+        background: rgba(255,255,255,0.2);
+        color: white;
+        padding: 10px;
+        border-radius: 20px;
+        text-align: center;
+        margin-bottom: 15px;
+        font-weight: 600;
+        flex-shrink: 0;
+    }
+
+    .progress-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 20px;
+        flex-shrink: 0;
+    }
+
+    .progress-dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: rgba(255,255,255,0.4);
+        transition: all 0.3s ease;
+        cursor: pointer;
+        position: relative;
+    }
+
+    .progress-dot.active {
+        background: #ffd700;
+        transform: scale(1.3);
+    }
+
+    .progress-dot.correct {
+        background: #28a745;
+    }
+
+    .progress-dot.incorrect {
+        background: #dc3545;
+    }
+
+    .progress-dot.summary {
+        background: #6f42c1;
+        border: 2px solid white;
+    }
+
+    .cards-container {
+        flex: 1;
+        position: relative;
+        overflow: hidden;
+        border-radius: 15px;
+        margin-bottom: 15px;
+    }
+
+    .cards-wrapper {
+        display: flex;
+        transition: transform 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        height: 100%;
+    }
+
+    .exercise-card {
+        min-width: 100%;
+        background: white;
+        padding: 25px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        display: flex;
+        flex-direction: column;
+        position: relative;
+        flex-shrink: 0;
+    }
+
+    .exercise-number {
+        background: linear-gradient(45deg, #667eea, #764ba2);
+        color: white;
+        width: 35px;
+        height: 35px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        margin-bottom: 15px;
+        font-size: 16px;
+    }
+
+    .question {
+        font-size: 18px;
+        font-weight: 600;
+        margin-bottom: 20px;
+        color: #2c3e50;
+        line-height: 1.5;
+    }
+
+    .options-container {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin-bottom: 20px;
+    }
+
+    .option-btn {
+        padding: 15px 20px;
+        border: 2px solid #e1e8ed;
+        border-radius: 12px;
+        background: #f8f9fa;
+        font-size: 16px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-align: left;
+        position: relative;
+    }
+
+    .option-btn:hover:not(.disabled) {
+        border-color: #667eea;
+        background: #e8f0fe;
+        transform: translateY(-1px);
+    }
+
+    .option-btn.selected {
+        border-color: #667eea;
+        background: #667eea;
+        color: white;
+    }
+
+    .option-btn.correct {
+        border-color: #28a745;
+        background: #28a745;
+        color: white;
+    }
+
+    .option-btn.incorrect {
+        border-color: #dc3545;
+        background: #dc3545;
+        color: white;
+    }
+
+    .option-btn.disabled {
+        cursor: not-allowed;
+        opacity: 0.7;
+    }
+
+    .check-btn {
+        padding: 15px 25px;
+        border: none;
+        border-radius: 12px;
+        background: #28a745;
+        color: white;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        margin-bottom: 15px;
+        align-self: flex-start;
+    }
+
+    .check-btn:hover:not(:disabled) {
+        background: #218838;
+        transform: translateY(-1px);
+    }
+
+    .check-btn:disabled {
+        background: #6c757d;
+        cursor: not-allowed;
+    }
+
+    .feedback {
+        padding: 15px;
+        border-radius: 12px;
+        font-weight: 500;
+        display: none;
+        margin-bottom: 15px;
+    }
+
+    .feedback.correct {
+        background: #d4edda;
+        color: #155724;
+        border: 1px solid #c3e6cb;
+    }
+
+    .feedback.incorrect {
+        background: #f8d7da;
+        color: #721c24;
+        border: 1px solid #f5c6cb;
+    }
+
+    .explanation {
+        padding: 15px;
+        background: #f8f9fa;
+        border-left: 4px solid #667eea;
+        border-radius: 0 8px 8px 0;
+        display: none;
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    .explanation h4 {
+        color: #667eea;
+        margin-bottom: 8px;
+        font-size: 15px;
+    }
+
+    .explanation-example {
+        background: #e9ecef;
+        padding: 8px;
+        border-radius: 5px;
+        margin-top: 8px;
+        font-style: italic;
+        font-size: 13px;
+    }
+
+    .navigation-controls {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 15px;
+        background: rgba(255,255,255,0.1);
+        border-radius: 15px;
+        flex-shrink: 0;
+    }
+
+    .nav-btn {
+        background: rgba(255,255,255,0.2);
+        color: white;
+        border: none;
+        padding: 12px 20px;
+        border-radius: 25px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-size: 14px;
+    }
+
+    .nav-btn:hover:not(:disabled) {
+        background: rgba(255,255,255,0.3);
+        transform: scale(1.05);
+    }
+
+    .nav-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    .card-counter {
+        color: white;
+        font-weight: 600;
+        font-size: 16px;
+    }
+
+    /* Summary Card Styles */
+    .summary-card {
+        background: linear-gradient(135deg, #6f42c1, #8b5cf6);
+        color: white;
+    }
+
+    .summary-header {
+        text-align: center;
+        margin-bottom: 25px;
+    }
+
+    .summary-stats {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+
+    .stat-box {
+        background: rgba(255,255,255,0.1);
+        padding: 15px;
+        border-radius: 12px;
+        text-align: center;
+    }
+
+    .stat-number {
+        font-size: 24px;
+        font-weight: bold;
+        margin-bottom: 5px;
+    }
+
+    .stat-label {
+        font-size: 12px;
+        opacity: 0.8;
+    }
+
+    .errors-list {
+        background: rgba(255,255,255,0.1);
+        border-radius: 12px;
+        padding: 20px;
+    }
+
+    .error-item {
+        background: rgba(255,255,255,0.1);
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 10px;
+    }
+
+    .error-item:last-child {
+        margin-bottom: 0;
+    }
+
+    .error-question {
+        font-weight: 600;
+        margin-bottom: 8px;
+    }
+
+    .error-details {
+        font-size: 14px;
+        opacity: 0.9;
+    }
+
+    .restart-btn {
+        background: #28a745;
+        color: white;
+        border: none;
+        padding: 15px 30px;
+        border-radius: 25px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        align-self: center;
+        margin-top: 20px;
+    }
+
+    .restart-btn:hover {
+        background: #218838;
+        transform: scale(1.05);
+    }
+
+    .swipe-hint {
+        position: absolute;
+        top: 50%;
+        right: 20px;
+        transform: translateY(-50%);
+        color: #ccc;
+        font-size: 24px;
+        animation: swipeHint 2s infinite;
+        pointer-events: none;
+    }
+
+    @keyframes swipeHint {
+        0%, 100% { transform: translateY(-50%) translateX(0); opacity: 0.5; }
+        50% { transform: translateY(-50%) translateX(10px); opacity: 1; }
+    }
+
+    .cards-wrapper.dragging {
+        transition: none;
+    }
+
+    @media (max-width: 600px) {
+        .container {
+            padding: 5px;
+        }
+
+        .exercise-card {
+            padding: 20px;
+        }
+
+        .header h1 {
+            font-size: 20px;
+        }
+
+        .question {
+            font-size: 16px;
+        }
+
+        .option-btn {
+            font-size: 14px;
+            padding: 12px 15px;
+        }
+
+        .summary-stats {
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+    }
+</style>
+
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🇮🇹 Preposições Italianas</h1>
+            <p>Toque nas opções para responder - Arraste para navegar</p>
+        </div>
+
+    <div class="navigation-info">
+        <span id="cardInfo">Exercício 1 de 8</span>
+    </div>
+
+    <div class="progress-container" id="progressDots">
+        <!-- Dots will be generated by JavaScript -->
+    </div>
+
+    <div class="cards-container">
+        <div class="cards-wrapper" id="cardsWrapper">
+
+            <!-- Exercício 1 -->
+            <div class="exercise-card">
+                <div class="exercise-number">1</div>
+                <div class="question">Complete a frase:<br><strong>"Io abito ___ São Paulo"</strong><br>(Eu moro em São Paulo)</div>
+                <div class="options-container">
+                    <div class="option-btn" data-option="a">a</div>
+                    <div class="option-btn" data-option="in">in</div>
+                    <div class="option-btn" data-option="da">da</div>
+                    <div class="option-btn" data-option="di">di</div>
+                </div>
+                <button class="check-btn" id="check1" disabled onclick="checkAnswer(1, 'a')">Verificar Resposta</button>
+                <div class="feedback" id="feedback1"></div>
+                <div class="explanation" id="explanation1">
+                    <h4>📚 Explicação:</h4>
+                    Para cidades usa-se a preposição <strong>A</strong>. Para países usamos <strong>IN</strong>.
+                    <div class="explanation-example">
+                        <strong>Exemplo:</strong> Io vado in Italia (vou à Itália) / Abito a Roma (moro em Roma)
+                    </div>
+                </div>
+                <div class="swipe-hint">👆</div>
+            </div>
+
+            <!-- Exercício 2 -->
+            <div class="exercise-card">
+                <div class="exercise-number">2</div>
+                <div class="question">Qual preposição completa corretamente?<br><strong>"Il libro ___ professore"</strong><br>(O livro do professor)</div>
+                <div class="options-container">
+                    <div class="option-btn" data-option="del">del</div>
+                    <div class="option-btn" data-option="dal">dal</div>
+                    <div class="option-btn" data-option="al">al</div>
+                    <div class="option-btn" data-option="nel">nel</div>
+                </div>
+                <button class="check-btn" id="check2" disabled onclick="checkAnswer(2, 'del')">Verificar Resposta</button>
+                <div class="feedback" id="feedback2"></div>
+                <div class="explanation" id="explanation2">
+                    <h4>📚 Explicação:</h4>
+                    <strong>DI + IL = DEL</strong> indica posse ou pertencimento.
+                    <div class="explanation-example">
+                        <strong>Exemplo:</strong> La casa del nonno (a casa do avô) / Il cane della bambina (o cachorro da menina)
+                    </div>
+                </div>
+            </div>
+
+            <!-- Exercício 3 -->
+            <div class="exercise-card">
+                <div class="exercise-number">3</div>
+                <div class="question">Como dizer "Eu venho da escola"?<br><strong>"Io vengo ___ scuola"</strong></div>
+                <div class="options-container">
+                    <div class="option-btn" data-option="dalla">dalla</div>
+                    <div class="option-btn" data-option="alla">alla</div>
+                    <div class="option-btn" data-option="nella">nella</div>
+                    <div class="option-btn" data-option="della">della</div>
+                </div>
+                <button class="check-btn" id="check3" disabled onclick="checkAnswer(3, 'dalla')">Verificar Resposta</button>
+                <div class="feedback" id="feedback3"></div>
+                <div class="explanation" id="explanation3">
+                    <h4>📚 Explicação:</h4>
+                    <strong>DA + LA = DALLA</strong> indica origem ou procedência.
+                    <div class="explanation-example">
+                        <strong>Exemplo:</strong> Vengo dalla biblioteca (venho da biblioteca) / Arrivo dal lavoro (chego do trabalho)
+                    </div>
+                </div>
+            </div>
+
+            <!-- Exercício 4 -->
+            <div class="exercise-card">
+                <div class="exercise-number">4</div>
+                <div class="question">Complete com a preposição de companhia:<br><strong>"Vado al cinema ___ i miei amici"</strong><br>(Vou ao cinema com meus amigos)</div>
+                <div class="options-container">
+                    <div class="option-btn" data-option="con">con</div>
+                    <div class="option-btn" data-option="per">per</div>
+                    <div class="option-btn" data-option="da">da</div>
+                    <div class="option-btn" data-option="tra">tra</div>
+                </div>
+                <button class="check-btn" id="check4" disabled onclick="checkAnswer(4, 'con')">Verificar Resposta</button>
+                <div class="feedback" id="feedback4"></div>
+                <div class="explanation" id="explanation4">
+                    <h4>📚 Explicação:</h4>
+                    <strong>CON</strong> indica companhia, sociedade ou meio.
+                    <div class="explanation-example">
+                        <strong>Exemplo:</strong> Esco con mia sorella (saio com minha irmã) / Scrivo con la penna (escrevo com a caneta)
+                    </div>
+                </div>
+            </div>
+
+            <!-- Exercício 5 -->
+            <div class="exercise-card">
+                <div class="exercise-number">5</div>
+                <div class="question">Para indicar estação do ano, use:<br><strong>"___ estate fa molto caldo"</strong><br>(No verão faz muito calor)</div>
+                <div class="options-container">
+                    <div class="option-btn" data-option="In">In</div>
+                    <div class="option-btn" data-option="A">A</div>
+                    <div class="option-btn" data-option="Da">Da</div>
+                    <div class="option-btn" data-option="Su">Su</div>
+                </div>
+                <button class="check-btn" id="check5" disabled onclick="checkAnswer(5, 'In')">Verificar Resposta</button>
+                <div class="feedback" id="feedback5"></div>
+                <div class="explanation" id="explanation5">
+                    <h4>📚 Explicação:</h4>
+                    <strong>IN</strong> é usado para estações do ano, meses e anos.
+                    <div class="explanation-example">
+                        <strong>Exemplo:</strong> In inverno nevica (no inverno neva) / In gennaio fa freddo (em janeiro faz frio)
+                    </div>
+                </div>
+            </div>
+
+            <!-- Exercício 6 -->
+            <div class="exercise-card">
+                <div class="exercise-number">6</div>
+                <div class="question">Para indicar ausência, use:<br><strong>"Caffè ___ zucchero"</strong><br>(Café sem açúcar)</div>
+                <div class="options-container">
+                    <div class="option-btn" data-option="senza">senza</div>
+                    <div class="option-btn" data-option="con">con</div>
+                    <div class="option-btn" data-option="per">per</div>
+                    <div class="option-btn" data-option="di">di</div>
+                </div>
+                <button class="check-btn" id="check6" disabled onclick="checkAnswer(6, 'senza')">Verificar Resposta</button>
+                <div class="feedback" id="feedback6"></div>
+                <div class="explanation" id="explanation6">
+                    <h4>📚 Explicação:</h4>
+                    <strong>SENZA</strong> indica ausência ou falta de algo.
+                    <div class="explanation-example">
+                        <strong>Exemplo:</strong> Pizza senza formaggio (pizza sem queijo) / Esco senza giacca (saio sem casaco)
+                    </div>
+                </div>
+            </div>
+
+            <!-- Exercício 7 -->
+            <div class="exercise-card">
+                <div class="exercise-number">7</div>
+                <div class="question">Para indicar posição "entre", use:<br><strong>"___ me e te non ci sono segreti"</strong><br>(Entre mim e você não há segredos)</div>
+                <div class="options-container">
+                    <div class="option-btn" data-option="Tra">Tra</div>
+                    <div class="option-btn" data-option="Con">Con</div>
+                    <div class="option-btn" data-option="Per">Per</div>
+                    <div class="option-btn" data-option="Su">Su</div>
+                </div>
+                <button class="check-btn" id="check7" disabled onclick="checkAnswer(7, 'Tra')">Verificar Resposta</button>
+                <div class="feedback" id="feedback7"></div>
+                <div class="explanation" id="explanation7">
+                    <h4>📚 Explicação:</h4>
+                    <strong>TRA/FRA</strong> indica posição entre duas coisas ou pessoas.
+                    <div class="explanation-example">
+                        <strong>Exemplo:</strong> Il gatto è tra le sedie (o gato está entre as cadeiras) / Fra poco arriva (daqui a pouco chega)
+                    </div>
+                </div>
+            </div>
+
+            <!-- Exercício 8 -->
+            <div class="exercise-card">
+                <div class="exercise-number">8</div>
+                <div class="question">Para finalidade, use:<br><strong>"Studio ___ l'esame"</strong><br>(Estudo para o exame)</div>
+                <div class="options-container">
+                    <div class="option-btn" data-option="per">per</div>
+                    <div class="option-btn" data-option="con">con</div>
+                    <div class="option-btn" data-option="da">da</div>
+                    <div class="option-btn" data-option="in">in</div>
+                </div>
+                <button class="check-btn" id="check8" disabled onclick="checkAnswer(8, 'per')">Verificar Resposta</button>
+                <div class="feedback" id="feedback8"></div>
+                <div class="explanation" id="explanation8">
+                    <h4>📚 Explicação:</h4>
+                    <strong>PER</strong> indica finalidade, objetivo ou duração.
+                    <div class="explanation-example">
+                        <strong>Exemplo:</strong> Lavoro per vivere (trabalho para viver) / Studio per tre ore (estudo por três horas)
+                    </div>
+                </div>
+            </div>
+
+            <!-- Summary Card -->
+            <div class="exercise-card summary-card">
+                <div class="summary-header">
+                    <div class="exercise-number">📊</div>
+                    <h2>Resumo dos Resultados</h2>
+                </div>
+
+                <div class="summary-stats">
+                    <div class="stat-box">
+                        <div class="stat-number" id="correctCount">0</div>
+                        <div class="stat-label">CORRETAS</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-number" id="incorrectCount">0</div>
+                        <div class="stat-label">INCORRETAS</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-number" id="percentageScore">0%</div>
+                        <div class="stat-label">APROVEITAMENTO</div>
+                    </div>
+                </div>
+
+                <div class="errors-list" id="errorsList">
+                    <h3 style="margin-bottom: 15px;">📝 Questões para Revisar:</h3>
+                    <div id="errorsContent"></div>
+                </div>
+
+                <button class="restart-btn" onclick="restartQuiz()">🔄 Recomeçar Quiz</button>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="navigation-controls">
+        <button class="nav-btn" id="prevBtn" onclick="previousCard()">← Anterior</button>
+        <span class="card-counter" id="cardCounter">1 / 9</span>
+        <button class="nav-btn" id="nextBtn" onclick="nextCard()">Próximo →</button>
+    </div>
+
+</div>
+
+<script>
+    let currentCard = 0;
+    const totalCards = 9; // 8 exercises + 1 summary
+    let userAnswers = new Array(8).fill(null);
+    let exerciseResults = new Array(8).fill(null);
+
+    // Touch/drag variables
+    let startX = 0;
+    let currentX = 0;
+    let isDragging = false;
+
+    const cardsWrapper = document.getElementById('cardsWrapper');
+    const cardInfo = document.getElementById('cardInfo');
+    const cardCounter = document.getElementById('cardCounter');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+
+    const questions = [
+        "Complete: Io abito ___ São Paulo",
+        "Complete: Il libro ___ professore",
+        "Complete: Io vengo ___ scuola",
+        "Complete: Vado al cinema ___ i miei amici",
+        "Complete: ___ estate fa molto caldo",
+        "Complete: Caffè ___ zucchero",
+        "Complete: ___ me e te non ci sono segreti",
+        "Complete: Studio ___ l'esame"
+    ];
+
+    const correctAnswers = ['a', 'del', 'dalla', 'con', 'In', 'senza', 'Tra', 'per'];
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', function() {
+        createProgressDots();
+        updateNavigation();
+        setupTouchEvents();
+        setupKeyboardEvents();
+        setupOptionEvents();
+
+        // Hide swipe hint after 3 seconds
+        setTimeout(() => {
+            const hint = document.querySelector('.swipe-hint');
+            if (hint) hint.style.display = 'none';
+        }, 3000);
+    });
+
+    function createProgressDots() {
+        const progressContainer = document.getElementById('progressDots');
+        for (let i = 0; i < totalCards; i++) {
+            const dot = document.createElement('div');
+            dot.className = 'progress-dot';
+            if (i === totalCards - 1) {
+                dot.classList.add('summary');
+            }
+            if (i === 0) dot.classList.add('active');
+            dot.onclick = () => goToCard(i);
+            progressContainer.appendChild(dot);
+        }
+    }
+
+    function setupOptionEvents() {
+        document.querySelectorAll('.option-btn').forEach((btn, index) => {
+            btn.addEventListener('click', function() {
+                const exerciseNum = Math.floor(index / 4) + 1;
+                selectOption(exerciseNum, this);
+            });
+        });
+    }
+
+    function selectOption(exerciseNum, selectedBtn) {
+        // Remove previous selections
+        const container = selectedBtn.parentElement;
+        container.querySelectorAll('.option-btn').forEach(btn => {
+            btn.classList.remove('selected');
+        });
+
+        // Select current option
+        selectedBtn.classList.add('selected');
+        userAnswers[exerciseNum - 1] = selectedBtn.dataset.option;
+
+        // Enable check button
+        document.getElementById(`check${exerciseNum}`).disabled = false;
+    }
+
+    function checkAnswer(exerciseNum, correctAnswer) {
+        const userAnswer = userAnswers[exerciseNum - 1];
+        const container = document.querySelector(`#check${exerciseNum}`).parentElement;
+        const options = container.querySelectorAll('.option-btn');
+        const feedback = document.getElementById(`feedback${exerciseNum}`);
+        const explanation = document.getElementById(`explanation${exerciseNum}`);
+        const checkBtn = document.getElementById(`check${exerciseNum}`);
+
+        // Disable all options
+        options.forEach(btn => btn.classList.add('disabled'));
+        checkBtn.disabled = true;
+
+        if (userAnswer === correctAnswer) {
+            // Correct answer
+            const correctBtn = container.querySelector(`[data-option="${correctAnswer}"]`);
+            correctBtn.classList.remove('selected');
+            correctBtn.classList.add('correct');
+
+            feedback.className = 'feedback correct';
+            feedback.textContent = `✅ Correto! "${correctAnswer}" é a resposta certa.`;
+            feedback.style.display = 'block';
+
+            exerciseResults[exerciseNum - 1] = true;
+        } else {
+            // Incorrect answer
+            const userBtn = container.querySelector(`[data-option="${userAnswer}"]`);
+            const correctBtn = container.querySelector(`[data-option="${correctAnswer}"]`);
+
+            userBtn.classList.remove('selected');
+            userBtn.classList.add('incorrect');
+            correctBtn.classList.add('correct');
+
+            feedback.className = 'feedback incorrect';
+            feedback.textContent = `❌ Incorreto. A resposta correta é "${correctAnswer}".`;
+            feedback.style.display = 'block';
+
+            exerciseResults[exerciseNum - 1] = false;
+        }
+
+        explanation.style.display = 'block';
+        updateProgressDots();
+        updateSummary();
+    }
+
+    function updateProgressDots() {
+        const dots = document.querySelectorAll('.progress-dot');
+        dots.forEach((dot, index) => {
+            dot.classList.remove('active');
+
+            if (index < 8) { // Exercise dots
+                if (exerciseResults[index] === true) {
+                    dot.classList.add('correct');
+                } else if (exerciseResults[index] === false) {
+                    dot.classList.add('incorrect');
+                }
+            }
+
+            if (index === currentCard) {
+                dot.classList.add('active');
+            }
+        });
+    }
+
+    function updateNavigation() {
+        if (currentCard < 8) {
+            cardInfo.textContent = `Exercício ${currentCard + 1} de 8`;
+        } else {
+            cardInfo.textContent = `Resumo Final`;
+        }
+
+        cardCounter.textContent = `${currentCard + 1} / ${totalCards}`;
+
+        prevBtn.disabled = currentCard === 0;
+        nextBtn.disabled = currentCard === totalCards - 1;
+
+        updateProgressDots();
+
+        // Update cards position
+        cardsWrapper.style.transform = `translateX(-${currentCard * 100}%)`;
+    }
+
+    function updateSummary() {
+        const correctCount = exerciseResults.filter(result => result === true).length;
+        const incorrectCount = exerciseResults.filter(result => result === false).length;
+        const percentage = exerciseResults.filter(result => result !== null).length > 0
+            ? Math.round((correctCount / exerciseResults.filter(result => result !== null).length) * 100)
+            : 0;
+
+        document.getElementById('correctCount').textContent = correctCount;
+        document.getElementById('incorrectCount').textContent = incorrectCount;
+        document.getElementById('percentageScore').textContent = percentage + '%';
+
+        // Update errors list
+        const errorsContent = document.getElementById('errorsContent');
+        const incorrectExercises = exerciseResults.map((result, index) => ({ result, index }))
+            .filter(item => item.result === false);
+
+        if (incorrectExercises.length === 0) {
+            errorsContent.innerHTML = '<div style="text-align: center; padding: 20px;">🎉 Parabéns! Você acertou todas as questões!</div>';
+        } else {
+            errorsContent.innerHTML = incorrectExercises.map(item => `
+                <div class="error-item">
+                    <div class="error-question">Questão ${item.index + 1}: ${questions[item.index]}</div>
+                    <div class="error-details">
+                        <strong>Sua resposta:</strong> ${userAnswers[item.index]} <br>
+                        <strong>Resposta correta:</strong> ${correctAnswers[item.index]}
+                    </div>
+                </div>
+            `).join('');
+        }
+    }
+
+    function goToCard(index) {
+        if (index >= 0 && index < totalCards) {
+            currentCard = index;
+            updateNavigation();
+            if (index === totalCards - 1) {
+                updateSummary();
+            }
+        }
+    }
+
+    function nextCard() {
+        goToCard(currentCard + 1);
+    }
+
+    function previousCard() {
+        goToCard(currentCard - 1);
+    }
+
+    function restartQuiz() {
+        currentCard = 0;
+        userAnswers = new Array(8).fill(null);
+        exerciseResults = new Array(8).fill(null);
+
+        // Reset all exercise states
+        for (let i = 1; i <= 8; i++) {
+            // Reset options
+            document.querySelectorAll(`.exercise-card:nth-child(${i}) .option-btn`).forEach(btn => {
+                btn.className = 'option-btn';
+            });
+
+            // Reset feedback and explanation
+            document.getElementById(`feedback${i}`).style.display = 'none';
+            document.getElementById(`explanation${i}`).style.display = 'none';
+            document.getElementById(`check${i}`).disabled = true;
+        }
+
+        updateNavigation();
+    }
+
+    // Touch/Drag Events
+    function setupTouchEvents() {
+        cardsWrapper.addEventListener('touchstart', handleStart, { passive: true });
+        cardsWrapper.addEventListener('touchmove', handleMove, { passive: false });
+        cardsWrapper.addEventListener('touchend', handleEnd, { passive: true });
+
+        cardsWrapper.addEventListener('mousedown', handleStart);
+        cardsWrapper.addEventListener('mousemove', handleMove);
+        cardsWrapper.addEventListener('mouseup', handleEnd);
+        cardsWrapper.addEventListener('mouseleave', handleEnd);
+    }
+
+    function handleStart(e) {
+        isDragging = true;
+        startX = e.type.includes('mouse') ? e.clientX : e.touches[0].clientX;
+        currentX = startX; // Initialize currentX to prevent unexpected navigation on click
+        cardsWrapper.classList.add('dragging');
+    }
+
+    function handleMove(e) {
+        if (!isDragging) return;
+
+        e.preventDefault();
+        currentX = e.type.includes('mouse') ? e.clientX : e.touches[0].clientX;
+        const diffX = currentX - startX;
+        const currentTransform = -currentCard * 100;
+        const newTransform = currentTransform + (diffX / cardsWrapper.offsetWidth) * 100;
+
+        cardsWrapper.style.transform = `translateX(${newTransform}%)`;
+    }
+
+    function handleEnd(e) {
+        if (!isDragging) return;
+
+        isDragging = false;
+        cardsWrapper.classList.remove('dragging');
+
+        const diffX = currentX - startX;
+        const threshold = cardsWrapper.offsetWidth * 0.2;
+
+        if (Math.abs(diffX) > threshold) {
+            if (diffX > 0 && currentCard > 0) {
+                previousCard();
+            } else if (diffX < 0 && currentCard < totalCards - 1) {
+                nextCard();
+            } else {
+                updateNavigation();
+            }
+        } else {
+            updateNavigation();
+        }
+    }
+
+    // Keyboard Events
+    function setupKeyboardEvents() {
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'ArrowLeft') {
+                previousCard();
+            } else if (e.key === 'ArrowRight') {
+                nextCard();
+            }
+        });
+    }
+</script>
+
+</body>
+</html>
