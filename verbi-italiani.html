@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Presente dei Verbi Regolari e Irregolari</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            border-radius: 15px 15px 0 0;
+            padding: 30px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            font-size: 24px;
+            color: #333;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        h2 {
+            font-size: 16px;
+            color: #666;
+            font-weight: normal;
+            margin-bottom: 20px;
+        }
+
+        .progress-bar-container {
+            background: #e0e0e0;
+            border-radius: 10px;
+            height: 20px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            transition: width 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            opacity: 0.9;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .page {
+            background: white;
+            padding: 40px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            line-height: 1.8;
+        }
+
+        .controls {
+            background: white;
+            padding: 20px 30px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 25px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+            transform: translateY(-2px);
+        }
+
+        .subtitle {
+            text-align: center;
+            font-size: 20px;
+            font-weight: bold;
+            margin: 30px 0 25px 0;
+            color: #333;
+            position: relative;
+            padding-bottom: 15px;
+        }
+
+        .subtitle::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 3px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            border-radius: 2px;
+        }
+
+        .content {
+            text-align: justify;
+            font-size: 16px;
+            line-height: 2.2;
+            color: #333;
+        }
+
+        .verb-infinitive {
+            font-style: italic;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        input[type="text"] {
+            border: none;
+            border-bottom: 2px solid #ddd;
+            background: transparent;
+            font-family: inherit;
+            font-size: 16px;
+            padding: 5px 10px;
+            width: 120px;
+            text-align: center;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-bottom-color: #667eea;
+            background: rgba(102, 126, 234, 0.05);
+        }
+
+        input[type="text"].correct {
+            background: linear-gradient(to right, #d4edda 0%, #c3e6cb 100%) !important;
+            border-bottom: 2px solid #28a745;
+            animation: correctPulse 0.5s ease;
+        }
+
+        input[type="text"].incorrect {
+            background: rgba(220, 53, 69, 0.1);
+            border-bottom: 2px solid #dc3545;
+            animation: shake 0.4s ease;
+        }
+
+        input[type="text"].show-answer {
+            background: linear-gradient(to right, #fff3cd 0%, #ffeaa7 100%);
+            border-bottom: 2px solid #ffc107;
+            color: #856404;
+            font-weight: bold;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-5px); }
+            40% { transform: translateX(5px); }
+            60% { transform: translateX(-5px); }
+            80% { transform: translateX(5px); }
+        }
+
+        @keyframes correctPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .footer {
+            background: white;
+            border-radius: 0 0 15px 15px;
+            padding: 30px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .illustration {
+            text-align: center;
+            font-size: 60px;
+            margin: 30px 0;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .completion-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .completion-modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 500px;
+            animation: modalSlideIn 0.4s ease;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-content h3 {
+            font-size: 32px;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .modal-content .score-big {
+            font-size: 48px;
+            font-weight: bold;
+            color: #667eea;
+            margin: 20px 0;
+        }
+
+        .hint {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+
+            .header, .page, .footer {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 20px;
+            }
+
+            .content {
+                font-size: 15px;
+                line-height: 2;
+            }
+
+            input[type="text"] {
+                width: 100px;
+                font-size: 14px;
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            .controls {
+                padding: 15px;
+            }
+
+            .btn {
+                width: 100%;
+                padding: 10px 20px;
+            }
+
+            .illustration {
+                font-size: 40px;
+            }
+        }
+
+        .tooltip {
+            position: relative;
+            display: inline-block;
+        }
+
+        .tooltip .tooltiptext {
+            visibility: hidden;
+            width: 140px;
+            background-color: #555;
+            color: #fff;
+            text-align: center;
+            border-radius: 6px;
+            padding: 8px;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            margin-left: -70px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 12px;
+        }
+
+        .tooltip:hover .tooltiptext {
+            visibility: visible;
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🇮🇹 Presente dei Verbi Regolari e Irregolari</h1>
+            <h2>Metti i verbi al presente</h2>
+
+            <div class="progress-bar-container">
+                <div class="progress-bar" id="progressBar">0%</div>
+            </div>
+
+            <div class="stats">
+                <div class="stat-box">
+                    <div class="stat-number" id="correctCount">0</div>
+                    <div class="stat-label">Corrette</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-number" id="incorrectCount">0</div>
+                    <div class="stat-label">Errate</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-number" id="totalScore">0/75</div>
+                    <div class="stat-label">Punteggio</div>
+                </div>
+            </div>
+
+            <div class="hint">
+                💡 <strong>Suggerimento:</strong> Scrivi le risposte e premi Tab per passare al campo successivo. Le risposte corrette diventeranno verdi automaticamente!
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="btn btn-primary tooltip" onclick="checkAll()">
+                Verifica Tutto
+                <span class="tooltiptext">Controlla tutte le risposte</span>
+            </button>
+            <button class="btn btn-secondary tooltip" onclick="showAnswers()">
+                Mostra Risposte
+                <span class="tooltiptext">Rivela le risposte corrette</span>
+            </button>
+            <button class="btn btn-success tooltip" onclick="resetExercise()">
+                Ricomincia
+                <span class="tooltiptext">Cancella tutto e ricomincia</span>
+            </button>
+        </div>
+
+        <div class="page">
+            <div class="subtitle">Giochi pericolosi con gli animali</div>
+
+            <div class="content">
+                Gli italiani vogliono molto bene agli animali e spesso <span class="verb-infinitive">(tenere)</span> <input type="text" data-answer="tengono" data-alternatives="Tengono" id="input-1" autocomplete="off" aria-label="Coniugazione di tenere"> cani, gatti o uccellini in casa. Qualche volta però <span class="verb-infinitive">(verificarsi)</span> <input type="text" data-answer="si verificano" data-alternatives="Si verificano" id="input-2" autocomplete="off" aria-label="Coniugazione di verificarsi"> situazioni in cui gli animali <span class="verb-infinitive">(potere)</span> <input type="text" data-answer="possono" data-alternatives="Possono" id="input-3" autocomplete="off" aria-label="Coniugazione di potere"> diventare uno spettacolo e <span class="verb-infinitive">(fare)</span> <input type="text" data-answer="fanno" data-alternatives="Fanno" id="input-4" autocomplete="off" aria-label="Coniugazione di fare"> guadagnare molti soldi ai loro padroni. Alcuni infatti <span class="verb-infinitive">(allevare)</span> <input type="text" data-answer="allevano" data-alternatives="Allevano" id="input-5" autocomplete="off" aria-label="Coniugazione di allevare"> delle razze di cani o di galli solamente per la lotta. Le lotte fra i galli per esempio <span class="verb-infinitive">(essere)</span> <input type="text" data-answer="sono" data-alternatives="Sono" id="input-6" autocomplete="off" aria-label="Coniugazione di essere"> comuni in tutta Italia mentre il mercato delle scommesse clandestine sulle lotte fra cani <span class="verb-infinitive">(arrivare)</span> <input type="text" data-answer="arriva" data-alternatives="Arriva" id="input-7" autocomplete="off" aria-label="Coniugazione di arrivare"> a cifre altissime ogni anno. Secondo i dati della LAV (Lega Antivivisezione) i cani che <span class="verb-infinitive">(fare)</span> <input type="text" data-answer="fanno" data-alternatives="Fanno" id="input-8" autocomplete="off" aria-label="Coniugazione di fare"> combattimenti in Italia <span class="verb-infinitive">(essere)</span> <input type="text" data-answer="sono" data-alternatives="Sono" id="input-9" autocomplete="off" aria-label="Coniugazione di essere"> 15 mila l'anno e quelli che <span class="verb-infinitive">(morire)</span> <input type="text" data-answer="muoiono" data-alternatives="Muoiono" id="input-10" autocomplete="off" aria-label="Coniugazione di morire"> sono circa 5 mila. Se uno <span class="verb-infinitive">(volere)</span> <input type="text" data-answer="vuole" data-alternatives="Vuole" id="input-11" autocomplete="off" aria-label="Coniugazione di volere"> scommettere su un cane <span class="verb-infinitive">(dovere)</span> <input type="text" data-answer="deve" data-alternatives="Deve" id="input-12" autocomplete="off" aria-label="Coniugazione di dovere"> scommettere almeno un minimo, mentre non ci <span class="verb-infinitive">(essere)</span> <input type="text" data-answer="sono" data-alternatives="Sono" id="input-13" autocomplete="off" aria-label="Coniugazione di essere"> limiti per la scommessa massima. Normalmente i cani <span class="verb-infinitive">(dovere)</span> <input type="text" data-answer="devono" data-alternatives="Devono" id="input-14" autocomplete="off" aria-label="Coniugazione di dovere"> portare grossi pesi per diventare più forti e poi <span class="verb-infinitive">(rimanere)</span> <input type="text" data-answer="rimangono" data-alternatives="Rimangono" id="input-15" autocomplete="off" aria-label="Coniugazione di rimanere"> in una gabbia senza mangiare per un po' di tempo prima del combattimento, così <span class="verb-infinitive">(essere)</span> <input type="text" data-answer="sono" data-alternatives="Sono" id="input-16" autocomplete="off" aria-label="Coniugazione di essere"> più nervosi e cattivi. Il combattimento poi <span class="verb-infinitive">(potere)</span> <input type="text" data-answer="può" data-alternatives="Può" id="input-17" autocomplete="off" aria-label="Coniugazione di potere"> durare fino alla morte. Questo <span class="verb-infinitive">(essere)</span> <input type="text" data-answer="è" data-alternatives="È,E'" id="input-18" autocomplete="off" aria-label="Coniugazione di essere"> sicuramente un fenomeno negativo, però alcuni <span class="verb-infinitive">(dire)</span> <input type="text" data-answer="dicono" data-alternatives="Dicono" id="input-19" autocomplete="off" aria-label="Coniugazione di dire"> che anche il famosissimo Palio di Siena, che <span class="verb-infinitive">(svolgersi)</span> <input type="text" data-answer="si svolge" data-alternatives="Si svolge" id="input-20" autocomplete="off" aria-label="Coniugazione di svolgersi"> due volte l'anno, <span class="verb-infinitive">(potere)</span> <input type="text" data-answer="può" data-alternatives="Può" id="input-21" autocomplete="off" aria-label="Coniugazione di potere"> essere molto crudele. La corsa del Palio <span class="verb-infinitive">(essere)</span> <input type="text" data-answer="è" data-alternatives="È,E'" id="input-22" autocomplete="off" aria-label="Coniugazione di essere"> infatti molto dura per i cavalli che spesso <span class="verb-infinitive">(rimanere)</span> <input type="text" data-answer="rimangono" data-alternatives="Rimangono" id="input-23" autocomplete="off" aria-label="Coniugazione di rimanere"> feriti e <span class="verb-infinitive">(morire)</span> <input type="text" data-answer="muoiono" data-alternatives="Muoiono" id="input-24" autocomplete="off" aria-label="Coniugazione di morire">. Ma nessuno <span class="verb-infinitive">(volere)</span> <input type="text" data-answer="vuole" data-alternatives="Vuole" id="input-25" autocomplete="off" aria-label="Coniugazione di volere"> rinunciare a una tradizione così antica e famosa nel mondo.
+            </div>
+
+            <div class="illustration">🐓 🐕 🐎</div>
+        </div>
+
+        <div class="footer">
+            <p style="text-align: center; color: #666; font-size: 14px;">
+                <strong>Ogni verbo corretto vale 3 punti.</strong> Totale possibile: 75 punti
+            </p>
+        </div>
+    </div>
+
+    <!-- Completion Modal -->
+    <div class="completion-modal" id="completionModal">
+        <div class="modal-content">
+            <h3>🎉 Complimenti!</h3>
+            <p>Hai completato l'esercizio!</p>
+            <div class="score-big" id="finalScore">0/75</div>
+            <p id="feedbackMessage"></p>
+            <button class="btn btn-primary" onclick="closeModal()">Chiudi</button>
+            <button class="btn btn-secondary" onclick="resetExercise(); closeModal();">Riprova</button>
+        </div>
+    </div>
+
+    <script>
+        // Configuration
+        const POINTS_PER_QUESTION = 3;
+        const TOTAL_QUESTIONS = 25;
+        const TOTAL_POINTS = TOTAL_QUESTIONS * POINTS_PER_QUESTION;
+        const STORAGE_KEY = 'verbi-italiani-progress';
+
+        // State
+        let correctCount = 0;
+        let incorrectCount = 0;
+        let answeredQuestions = new Set();
+
+        // DOM Elements
+        const inputs = document.querySelectorAll('input[data-answer]');
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            loadProgress();
+            setupEventListeners();
+            updateStats();
+        });
+
+        // Setup event listeners for all inputs
+        function setupEventListeners() {
+            inputs.forEach((input, index) => {
+                input.addEventListener('input', function() {
+                    checkAnswer(this);
+                    saveProgress();
+                });
+
+                input.addEventListener('blur', function() {
+                    if (this.value.trim()) {
+                        checkAnswer(this);
+                    }
+                });
+
+                // Auto-focus next input on Enter
+                input.addEventListener('keydown', function(e) {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        const nextInput = inputs[index + 1];
+                        if (nextInput) {
+                            nextInput.focus();
+                        }
+                    }
+                });
+            });
+        }
+
+        // Check if answer is correct
+        function checkAnswer(input) {
+            const userAnswer = input.value.trim();
+            const correctAnswer = input.dataset.answer.toLowerCase();
+            const alternatives = input.dataset.alternatives ?
+                input.dataset.alternatives.split(',').map(a => a.toLowerCase()) : [];
+
+            // Clear previous classes
+            input.classList.remove('correct', 'incorrect');
+
+            if (!userAnswer) {
+                if (answeredQuestions.has(input.id)) {
+                    answeredQuestions.delete(input.id);
+                    if (input.dataset.wasCorrect === 'true') {
+                        correctCount--;
+                    } else {
+                        incorrectCount--;
+                    }
+                    delete input.dataset.wasCorrect;
+                    updateStats();
+                }
+                return;
+            }
+
+            // Check if answer matches
+            const isCorrect = userAnswer.toLowerCase() === correctAnswer ||
+                            alternatives.some(alt => userAnswer.toLowerCase() === alt);
+
+            if (isCorrect) {
+                input.classList.add('correct');
+
+                if (!answeredQuestions.has(input.id)) {
+                    answeredQuestions.add(input.id);
+                    correctCount++;
+                    input.dataset.wasCorrect = 'true';
+                } else if (input.dataset.wasCorrect !== 'true') {
+                    incorrectCount--;
+                    correctCount++;
+                    input.dataset.wasCorrect = 'true';
+                }
+            } else {
+                input.classList.add('incorrect');
+
+                if (!answeredQuestions.has(input.id)) {
+                    answeredQuestions.add(input.id);
+                    incorrectCount++;
+                    input.dataset.wasCorrect = 'false';
+                } else if (input.dataset.wasCorrect !== 'false') {
+                    correctCount--;
+                    incorrectCount++;
+                    input.dataset.wasCorrect = 'false';
+                }
+            }
+
+            updateStats();
+            checkCompletion();
+        }
+
+        // Update statistics display
+        function updateStats() {
+            const totalScore = correctCount * POINTS_PER_QUESTION;
+            const percentage = Math.round((correctCount / TOTAL_QUESTIONS) * 100);
+
+            document.getElementById('correctCount').textContent = correctCount;
+            document.getElementById('incorrectCount').textContent = incorrectCount;
+            document.getElementById('totalScore').textContent = `${totalScore}/${TOTAL_POINTS}`;
+
+            const progressBar = document.getElementById('progressBar');
+            progressBar.style.width = `${percentage}%`;
+            progressBar.textContent = `${percentage}%`;
+        }
+
+        // Check if exercise is complete
+        function checkCompletion() {
+            if (correctCount === TOTAL_QUESTIONS) {
+                setTimeout(() => {
+                    showCompletionModal();
+                }, 500);
+            }
+        }
+
+        // Show completion modal
+        function showCompletionModal() {
+            const modal = document.getElementById('completionModal');
+            const finalScore = document.getElementById('finalScore');
+            const feedbackMessage = document.getElementById('feedbackMessage');
+
+            finalScore.textContent = `${correctCount * POINTS_PER_QUESTION}/${TOTAL_POINTS}`;
+
+            const percentage = (correctCount / TOTAL_QUESTIONS) * 100;
+            if (percentage === 100) {
+                feedbackMessage.textContent = 'Perfetto! Hai risposto correttamente a tutte le domande! 🌟';
+            } else if (percentage >= 80) {
+                feedbackMessage.textContent = 'Ottimo lavoro! Hai una buona conoscenza dei verbi italiani! 👏';
+            } else if (percentage >= 60) {
+                feedbackMessage.textContent = 'Buon lavoro! Continua a esercitarti per migliorare! 📚';
+            } else {
+                feedbackMessage.textContent = 'Hai bisogno di più pratica. Non ti arrendere! 💪';
+            }
+
+            modal.classList.add('show');
+        }
+
+        // Close modal
+        function closeModal() {
+            document.getElementById('completionModal').classList.remove('show');
+        }
+
+        // Check all answers
+        function checkAll() {
+            let allCorrect = true;
+            inputs.forEach(input => {
+                if (input.value.trim()) {
+                    checkAnswer(input);
+                    if (!input.classList.contains('correct')) {
+                        allCorrect = false;
+                    }
+                } else {
+                    allCorrect = false;
+                }
+            });
+
+            if (allCorrect) {
+                showCompletionModal();
+            } else {
+                alert(`Hai ${correctCount} risposte corrette su ${TOTAL_QUESTIONS}. Continua così!`);
+            }
+        }
+
+        // Show all correct answers
+        function showAnswers() {
+            if (!confirm('Sei sicuro di voler vedere tutte le risposte corrette? Questo rivelerà le soluzioni.')) {
+                return;
+            }
+
+            inputs.forEach(input => {
+                if (!input.classList.contains('correct')) {
+                    input.value = input.dataset.answer;
+                    input.classList.add('show-answer');
+                    input.classList.remove('incorrect');
+                    input.disabled = true;
+                }
+            });
+
+            // Update stats to show completion
+            correctCount = TOTAL_QUESTIONS;
+            incorrectCount = 0;
+            answeredQuestions.clear();
+            inputs.forEach(input => {
+                answeredQuestions.add(input.id);
+                input.dataset.wasCorrect = 'true';
+            });
+            updateStats();
+        }
+
+        // Reset exercise
+        function resetExercise() {
+            if (!confirm('Sei sicuro di voler ricominciare? Tutti i progressi saranno persi.')) {
+                return;
+            }
+
+            inputs.forEach(input => {
+                input.value = '';
+                input.className = '';
+                input.disabled = false;
+                delete input.dataset.wasCorrect;
+            });
+
+            correctCount = 0;
+            incorrectCount = 0;
+            answeredQuestions.clear();
+            updateStats();
+            clearProgress();
+            closeModal();
+        }
+
+        // Save progress to localStorage
+        function saveProgress() {
+            const progress = {
+                answers: {},
+                correctCount,
+                incorrectCount,
+                answeredQuestions: Array.from(answeredQuestions),
+                timestamp: new Date().toISOString()
+            };
+
+            inputs.forEach(input => {
+                if (input.value.trim()) {
+                    progress.answers[input.id] = {
+                        value: input.value,
+                        wasCorrect: input.dataset.wasCorrect
+                    };
+                }
+            });
+
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+        }
+
+        // Load progress from localStorage
+        function loadProgress() {
+            const savedProgress = localStorage.getItem(STORAGE_KEY);
+            if (!savedProgress) return;
+
+            try {
+                const progress = JSON.parse(savedProgress);
+
+                // Check if progress is from today
+                const savedDate = new Date(progress.timestamp);
+                const today = new Date();
+                const daysDiff = Math.floor((today - savedDate) / (1000 * 60 * 60 * 24));
+
+                if (daysDiff > 7) {
+                    // Progress too old, clear it
+                    clearProgress();
+                    return;
+                }
+
+                correctCount = progress.correctCount || 0;
+                incorrectCount = progress.incorrectCount || 0;
+                answeredQuestions = new Set(progress.answeredQuestions || []);
+
+                Object.keys(progress.answers).forEach(inputId => {
+                    const input = document.getElementById(inputId);
+                    if (input) {
+                        const answerData = progress.answers[inputId];
+                        input.value = answerData.value;
+                        input.dataset.wasCorrect = answerData.wasCorrect;
+
+                        if (answerData.wasCorrect === 'true') {
+                            input.classList.add('correct');
+                        } else if (answerData.wasCorrect === 'false') {
+                            input.classList.add('incorrect');
+                        }
+                    }
+                });
+
+                updateStats();
+            } catch (e) {
+                console.error('Error loading progress:', e);
+                clearProgress();
+            }
+        }
+
+        // Clear saved progress
+        function clearProgress() {
+            localStorage.removeItem(STORAGE_KEY);
+        }
+
+        // Auto-save periodically
+        setInterval(saveProgress, 30000); // Save every 30 seconds
+
+        // Save before leaving page
+        window.addEventListener('beforeunload', saveProgress);
+    </script>
+</body>
+</html>
